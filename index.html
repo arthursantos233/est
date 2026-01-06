@@ -1,0 +1,1283 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Arthur & Rayane | Quem Ama Mais?</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700;800&family=Montserrat:wght@300;400;500;600;700&family=Dancing+Script:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.132.2/build/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.132.2/examples/js/controls/OrbitControls.js"></script>
+    <style>
+        :root {
+            --primary-dark: #9d174d;
+            --primary-medium: #be185d;
+            --primary-light: #db2777;
+            --secondary-dark: #831843;
+            --secondary-light: #f472b6;
+            --accent-gold: #fbbf24;
+            --accent-silver: #e5e7eb;
+            --dark-bg: #1f2937;
+            --light-text: #fdf2f8;
+            --shadow-intense: 0 20px 40px rgba(157, 23, 77, 0.3);
+            --gradient-vertical: linear-gradient(180deg, var(--primary-dark) 0%, #7c2d12 100%);
+            --gradient-horizontal: linear-gradient(90deg, var(--primary-dark) 0%, var(--primary-light) 100%);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        html {
+            scroll-behavior: smooth;
+        }
+        
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: var(--dark-bg);
+            color: var(--light-text);
+            overflow-x: hidden;
+            line-height: 1.7;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 30px;
+        }
+        
+        /* Hero Section */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            background: var(--gradient-vertical);
+        }
+        
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                radial-gradient(circle at 20% 30%, rgba(219, 39, 119, 0.15) 0%, transparent 40%),
+                radial-gradient(circle at 80% 70%, rgba(251, 191, 36, 0.1) 0%, transparent 40%),
+                radial-gradient(circle at 40% 80%, rgba(157, 23, 77, 0.2) 0%, transparent 40%);
+            z-index: 0;
+        }
+        
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            max-width: 900px;
+            padding: 40px;
+            background: rgba(31, 41, 55, 0.7);
+            backdrop-filter: blur(15px);
+            border-radius: 30px;
+            border: 1px solid rgba(219, 39, 119, 0.3);
+            box-shadow: var(--shadow-intense);
+            animation: fadeInUp 1.5s ease-out;
+        }
+        
+        .main-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 5rem;
+            font-weight: 800;
+            margin-bottom: 10px;
+            background: var(--gradient-horizontal);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .subtitle {
+            font-size: 1.8rem;
+            margin-bottom: 40px;
+            color: var(--secondary-light);
+            font-weight: 300;
+            letter-spacing: 1px;
+        }
+        
+        .names-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 40px;
+            margin: 50px 0;
+            flex-wrap: wrap;
+        }
+        
+        .name-card {
+            position: relative;
+            width: 280px;
+            height: 350px;
+            perspective: 1000px;
+        }
+        
+        .name-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.8s;
+            transform-style: preserve-3d;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+        }
+        
+        .name-card:hover .name-card-inner {
+            transform: rotateY(180deg);
+        }
+        
+        .name-card-front, .name-card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 30px;
+        }
+        
+        .name-card-front {
+            background: rgba(31, 41, 55, 0.9);
+            border: 2px solid var(--primary-medium);
+        }
+        
+        .arthur .name-card-front {
+            background: linear-gradient(135deg, rgba(31, 41, 55, 0.9) 0%, rgba(20, 83, 45, 0.4) 100%);
+        }
+        
+        .rayane .name-card-front {
+            background: linear-gradient(135deg, rgba(31, 41, 55, 0.9) 0%, rgba(157, 23, 77, 0.4) 100%);
+        }
+        
+        .name-card-back {
+            background: rgba(31, 41, 55, 0.95);
+            transform: rotateY(180deg);
+            border: 2px solid var(--accent-gold);
+        }
+        
+        .name-icon {
+            font-size: 5rem;
+            margin-bottom: 20px;
+        }
+        
+        .name {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.8rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+        
+        .arthur .name {
+            color: #4ade80;
+        }
+        
+        .rayane .name {
+            color: var(--secondary-light);
+        }
+        
+        .score {
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: var(--accent-gold);
+        }
+        
+        .heart-between {
+            font-size: 4rem;
+            color: var(--primary-light);
+            animation: heartbeat 1.5s infinite;
+            text-shadow: 0 0 20px rgba(219, 39, 119, 0.7);
+        }
+        
+        /* Stats Section */
+        .stats-section {
+            padding: 100px 0;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .stats-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 30% 50%, rgba(157, 23, 77, 0.1) 0%, transparent 70%);
+            z-index: -1;
+        }
+        
+        .section-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 3.5rem;
+            text-align: center;
+            margin-bottom: 70px;
+            position: relative;
+        }
+        
+        .section-title::after {
+            content: '';
+            position: absolute;
+            width: 200px;
+            height: 4px;
+            background: var(--gradient-horizontal);
+            bottom: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-radius: 2px;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 40px;
+            margin-bottom: 80px;
+        }
+        
+        .stat-card {
+            background: rgba(31, 41, 55, 0.7);
+            border-radius: 20px;
+            padding: 40px 30px;
+            text-align: center;
+            border: 1px solid rgba(219, 39, 119, 0.2);
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-15px);
+            border-color: var(--primary-light);
+            box-shadow: var(--shadow-intense);
+        }
+        
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: var(--gradient-horizontal);
+        }
+        
+        .stat-icon {
+            font-size: 3.5rem;
+            margin-bottom: 25px;
+            color: var(--primary-light);
+        }
+        
+        .stat-value {
+            font-size: 4rem;
+            font-weight: 800;
+            margin-bottom: 15px;
+            background: var(--gradient-horizontal);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .stat-label {
+            font-size: 1.3rem;
+            color: var(--secondary-light);
+            font-weight: 500;
+        }
+        
+        /* Chart Section */
+        .chart-section {
+            padding: 100px 0;
+            background: rgba(20, 30, 48, 0.8);
+            position: relative;
+        }
+        
+        .chart-container {
+            background: rgba(31, 41, 55, 0.8);
+            border-radius: 25px;
+            padding: 50px;
+            box-shadow: var(--shadow-intense);
+            border: 1px solid rgba(219, 39, 119, 0.2);
+            backdrop-filter: blur(10px);
+        }
+        
+        .chart-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.5rem;
+            text-align: center;
+            margin-bottom: 40px;
+            color: var(--light-text);
+        }
+        
+        .chart-wrapper {
+            height: 500px;
+            position: relative;
+        }
+        
+        /* 3D Scene */
+        .scene-3d {
+            height: 500px;
+            width: 100%;
+            border-radius: 20px;
+            overflow: hidden;
+            margin: 60px 0;
+            border: 2px solid var(--primary-medium);
+            box-shadow: 0 0 40px rgba(219, 39, 119, 0.3);
+        }
+        
+        /* Interactive Section */
+        .interactive-section {
+            padding: 100px 0;
+            position: relative;
+        }
+        
+        .controls-container {
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+            flex-wrap: wrap;
+            margin-top: 50px;
+        }
+        
+        .control-btn {
+            padding: 20px 35px;
+            border: none;
+            border-radius: 15px;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            position: relative;
+            overflow: hidden;
+            z-index: 1;
+        }
+        
+        .control-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--gradient-horizontal);
+            z-index: -1;
+            transition: opacity 0.3s;
+            opacity: 1;
+        }
+        
+        .control-btn::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--gradient-vertical);
+            z-index: -1;
+            transition: opacity 0.3s;
+            opacity: 0;
+        }
+        
+        .control-btn:hover::before {
+            opacity: 0;
+        }
+        
+        .control-btn:hover::after {
+            opacity: 1;
+        }
+        
+        .control-btn:hover {
+            transform: translateY(-8px) scale(1.05);
+            box-shadow: 0 15px 30px rgba(157, 23, 77, 0.4);
+        }
+        
+        .btn-text {
+            color: white;
+            z-index: 2;
+        }
+        
+        .btn-icon {
+            font-size: 1.3rem;
+            z-index: 2;
+        }
+        
+        .result-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            backdrop-filter: blur(10px);
+        }
+        
+        .result-content {
+            background: rgba(31, 41, 55, 0.95);
+            border-radius: 30px;
+            padding: 60px;
+            max-width: 700px;
+            width: 90%;
+            text-align: center;
+            border: 2px solid var(--primary-medium);
+            box-shadow: 0 0 60px rgba(219, 39, 119, 0.5);
+            position: relative;
+            animation: popIn 0.5s ease-out;
+        }
+        
+        .result-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 3rem;
+            margin-bottom: 30px;
+            color: var(--light-text);
+        }
+        
+        .result-text {
+            font-size: 1.4rem;
+            line-height: 1.8;
+            margin-bottom: 40px;
+            color: var(--secondary-light);
+        }
+        
+        .trophy-container {
+            font-size: 5rem;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+        }
+        
+        .trophy {
+            animation: float 3s ease-in-out infinite;
+        }
+        
+        .trophy:nth-child(2) {
+            animation-delay: 0.5s;
+        }
+        
+        .close-btn {
+            position: absolute;
+            top: 25px;
+            right: 25px;
+            background: none;
+            border: none;
+            color: var(--secondary-light);
+            font-size: 2rem;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+        
+        .close-btn:hover {
+            color: var(--primary-light);
+        }
+        
+        /* Footer */
+        footer {
+            background: rgba(15, 23, 42, 0.95);
+            padding: 60px 0 30px;
+            text-align: center;
+            border-top: 1px solid rgba(219, 39, 119, 0.3);
+        }
+        
+        .footer-heart {
+            color: var(--primary-light);
+            font-size: 2rem;
+            animation: heartbeat 1.5s infinite;
+            margin: 0 10px;
+        }
+        
+        .footer-text {
+            font-size: 1.2rem;
+            margin-top: 20px;
+            color: var(--secondary-light);
+        }
+        
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes heartbeat {
+            0% { transform: scale(1); }
+            5% { transform: scale(1.1); }
+            10% { transform: scale(1); }
+            15% { transform: scale(1.1); }
+            20% { transform: scale(1); }
+            100% { transform: scale(1); }
+        }
+        
+        @keyframes popIn {
+            0% { transform: scale(0.5); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+            100% { transform: translateY(0px); }
+        }
+        
+        @keyframes glow {
+            0%, 100% { text-shadow: 0 0 10px rgba(219, 39, 119, 0.7); }
+            50% { text-shadow: 0 0 20px rgba(219, 39, 119, 0.9), 0 0 30px rgba(219, 39, 119, 0.5); }
+        }
+        
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .main-title {
+                font-size: 4rem;
+            }
+            
+            .section-title {
+                font-size: 3rem;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 0 20px;
+            }
+            
+            .main-title {
+                font-size: 3rem;
+            }
+            
+            .subtitle {
+                font-size: 1.4rem;
+            }
+            
+            .name-card {
+                width: 250px;
+                height: 320px;
+            }
+            
+            .name {
+                font-size: 2.2rem;
+            }
+            
+            .heart-between {
+                font-size: 3rem;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .chart-container {
+                padding: 30px 20px;
+            }
+            
+            .chart-wrapper {
+                height: 400px;
+            }
+            
+            .controls-container {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .control-btn {
+                width: 100%;
+                max-width: 350px;
+                justify-content: center;
+            }
+            
+            .scene-3d {
+                height: 400px;
+            }
+        }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 12px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: rgba(31, 41, 55, 0.8);
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: var(--gradient-horizontal);
+            border-radius: 6px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--primary-light);
+        }
+        
+        /* Floating Elements */
+        .floating-heart {
+            position: absolute;
+            font-size: 2rem;
+            color: var(--primary-light);
+            opacity: 0.7;
+            z-index: 1;
+            pointer-events: none;
+            animation: float 6s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body>
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-content">
+            <h1 class="main-title">Arthur & Rayane</h1>
+            <p class="subtitle">Uma jornada de amor em números, momentos e emoções</p>
+            
+            <div class="names-container">
+                <div class="name-card arthur">
+                    <div class="name-card-inner">
+                        <div class="name-card-front">
+                            <div class="name-icon">👑</div>
+                            <h2 class="name">Arthur</h2>
+                            <p class="score" id="score-arthur">92</p>
+                            <p>Pontos de Amor</p>
+                        </div>
+                        <div class="name-card-back">
+                            <h3>Detalhes do Amor</h3>
+                            <p>Surpresas: <strong>24</strong></p>
+                            <p>Abraços: <strong>1,250+</strong></p>
+                            <p>Olhares especiais: <strong>Infinitos</strong></p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="heart-between">❤️</div>
+                
+                <div class="name-card rayane">
+                    <div class="name-card-inner">
+                        <div class="name-card-front">
+                            <div class="name-icon">🌟</div>
+                            <h2 class="name">Rayane</h2>
+                            <p class="score" id="score-rayane">96</p>
+                            <p>Pontos de Amor</p>
+                        </div>
+                        <div class="name-card-back">
+                            <h3>Detalhes do Amor</h3>
+                            <p>Risadas compartilhadas: <strong>1,580+</strong></p>
+                            <p>Carinhos especiais: <strong>3,420+</strong></p>
+                            <p>Momentos únicos: <strong>Infinitos</strong></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <p style="margin-top: 40px; font-size: 1.2rem; color: var(--secondary-light);">
+                Role para baixo para descobrir quem ama mais em nossa história ❤️
+            </p>
+        </div>
+        
+        <!-- Floating hearts -->
+        <div class="floating-heart" style="top: 20%; left: 10%; animation-delay: 0s;">❤️</div>
+        <div class="floating-heart" style="top: 15%; right: 15%; animation-delay: 1s;">💖</div>
+        <div class="floating-heart" style="bottom: 25%; left: 20%; animation-delay: 2s;">💕</div>
+        <div class="floating-heart" style="bottom: 15%; right: 10%; animation-delay: 3s;">💗</div>
+    </section>
+    
+    <!-- Stats Section -->
+    <section class="stats-section">
+        <div class="container">
+            <h2 class="section-title">Nossa História em Números</h2>
+            
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">📅</div>
+                    <div class="stat-value" id="days-together">720</div>
+                    <div class="stat-label">Dias de Amor Ininterrupto</div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon">😊</div>
+                    <div class="stat-value" id="smiles-shared">2,150</div>
+                    <div class="stat-label">Sorrisos que Iluminaram Nossos Dias</div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon">🌙</div>
+                    <div class="stat-value" id="nights-talked">680</div>
+                    <div class="stat-label">Noites de Conversas Inesquecíveis</div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon">🍽️</div>
+                    <div class="stat-value" id="meals-together">540</div>
+                    <div class="stat-label">Refeições Compartilhadas com Amor</div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon">🎵</div>
+                    <div class="stat-value" id="songs-shared">187</div>
+                    <div class="stat-label">Músicas que Viraram Nossa Trilha Sonora</div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon">💌</div>
+                    <div class="stat-value" id="messages-sent">45,920</div>
+                    <div class="stat-label">Mensagens de Carinho Trocadas</div>
+                </div>
+            </div>
+            
+            <!-- 3D Scene Container -->
+            <div class="scene-3d" id="scene3d"></div>
+        </div>
+    </section>
+    
+    <!-- Chart Section -->
+    <section class="chart-section">
+        <div class="container">
+            <div class="chart-container">
+                <h3 class="chart-title">Batalha do Amor: Arthur vs Rayane</h3>
+                <div class="chart-wrapper">
+                    <canvas id="loveChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Interactive Section -->
+    <section class="interactive-section">
+        <div class="container">
+            <h2 class="section-title">Descubra Mais Sobre Nosso Amor</h2>
+            <p style="text-align: center; max-width: 800px; margin: 0 auto 50px; font-size: 1.3rem; color: var(--secondary-light);">
+                Interaja com nossos dados e explore os detalhes que fazem nosso relacionamento único e especial.
+            </p>
+            
+            <div class="controls-container">
+                <button class="control-btn" id="updateStats">
+                    <span class="btn-icon">🔄</span>
+                    <span class="btn-text">Atualizar Estatísticas</span>
+                </button>
+                
+                <button class="control-btn" id="calculateLove">
+                    <span class="btn-icon">💖</span>
+                    <span class="btn-text">Calcular Amor Hoje</span>
+                </button>
+                
+                <button class="control-btn" id="showWinner">
+                    <span class="btn-icon">🏆</span>
+                    <span class="btn-text">Quem Ama Mais?</span>
+                </button>
+                
+                <button class="control-btn" id="addMemory">
+                    <span class="btn-icon">⭐</span>
+                    <span class="btn-text">Adicionar Memória</span>
+                </button>
+                
+                <button class="control-btn" id="loveLetter">
+                    <span class="btn-icon">💌</span>
+                    <span class="btn-text">Carta de Amor</span>
+                </button>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <h3 style="font-family: 'Dancing Script', cursive; font-size: 3rem; margin-bottom: 20px;">
+                Arthur <span class="footer-heart">❤️</span> Rayane
+            </h3>
+            <p class="footer-text">Cada número conta uma história, cada momento vale uma eternidade.</p>
+            <p style="margin-top: 40px; color: var(--accent-silver);">© 2023 - Nosso Amor em Dados | Desenvolvido com ❤️ para eternizar nosso romance</p>
+        </div>
+    </footer>
+    
+    <!-- Result Overlay -->
+    <div class="result-overlay" id="resultOverlay">
+        <div class="result-content">
+            <button class="close-btn" id="closeResult">×</button>
+            <div class="trophy-container">
+                <div class="trophy">🏆</div>
+                <div class="trophy">❤️</div>
+                <div class="trophy">🏆</div>
+            </div>
+            <h3 class="result-title" id="resultTitle">Resultado</h3>
+            <p class="result-text" id="resultText"></p>
+            <button class="control-btn" id="shareResult" style="margin-top: 30px;">
+                <span class="btn-icon">📤</span>
+                <span class="btn-text">Compartilhar Este Momento</span>
+            </button>
+        </div>
+    </div>
+    
+    <script>
+        // Dados do relacionamento
+        let relationship = {
+            daysTogether: 720,
+            smilesShared: 2150,
+            nightsTalked: 680,
+            mealsTogether: 540,
+            songsShared: 187,
+            messagesSent: 45920,
+            surprisesByArthur: 24,
+            hugs: 1250,
+            specialLooks: Infinity,
+            laughsShared: 1580,
+            specialCares: 3420,
+            uniqueMoments: Infinity
+        };
+        
+        let loveScores = {
+            arthur: 92,
+            rayane: 96
+        };
+        
+        // Elementos 3D
+        let scene, camera, renderer, controls;
+        let hearts = [];
+        
+        // Inicializar o site
+        document.addEventListener('DOMContentLoaded', function() {
+            // Inicializar gráfico
+            initChart();
+            
+            // Inicializar cena 3D
+            init3DScene();
+            
+            // Atualizar dados na página
+            updateStatsDisplay();
+            
+            // Animar números
+            animateStats();
+            
+            // Configurar eventos dos botões
+            document.getElementById('updateStats').addEventListener('click', updateStats);
+            document.getElementById('calculateLove').addEventListener('click', calculateLove);
+            document.getElementById('showWinner').addEventListener('click', showWinner);
+            document.getElementById('addMemory').addEventListener('click', addMemory);
+            document.getElementById('loveLetter').addEventListener('click', showLoveLetter);
+            document.getElementById('closeResult').addEventListener('click', closeResult);
+            document.getElementById('shareResult').addEventListener('click', shareResult);
+            
+            // Criar corações flutuantes
+            createFloatingHearts();
+            
+            // Animação de entrada
+            animateEntrance();
+        });
+        
+        function initChart() {
+            const ctx = document.getElementById('loveChart').getContext('2d');
+            
+            // Gradiente para as barras
+            const gradientArthur = ctx.createLinearGradient(0, 0, 0, 400);
+            gradientArthur.addColorStop(0, 'rgba(74, 222, 128, 0.9)');
+            gradientArthur.addColorStop(1, 'rgba(21, 128, 61, 0.7)');
+            
+            const gradientRayane = ctx.createLinearGradient(0, 0, 0, 400);
+            gradientRayane.addColorStop(0, 'rgba(244, 114, 182, 0.9)');
+            gradientRayane.addColorStop(1, 'rgba(219, 39, 119, 0.7)');
+            
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Arthur', 'Rayane'],
+                    datasets: [{
+                        label: 'Pontuação de Amor',
+                        data: [loveScores.arthur, loveScores.rayane],
+                        backgroundColor: [gradientArthur, gradientRayane],
+                        borderColor: ['#4ade80', '#f472b6'],
+                        borderWidth: 3,
+                        borderRadius: 15,
+                        borderSkipped: false,
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(31, 41, 55, 0.9)',
+                            titleColor: '#f472b6',
+                            bodyColor: '#fdf2f8',
+                            borderColor: '#be185d',
+                            borderWidth: 1,
+                            callbacks: {
+                                label: function(context) {
+                                    return `${context.label}: ${context.raw} pontos de amor`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100,
+                            grid: {
+                                color: 'rgba(219, 39, 119, 0.1)'
+                            },
+                            ticks: {
+                                color: '#f472b6',
+                                font: {
+                                    size: 16,
+                                    family: "'Montserrat', sans-serif"
+                                },
+                                callback: function(value) {
+                                    return value + ' pts';
+                                }
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false
+                            },
+                            ticks: {
+                                color: '#fdf2f8',
+                                font: {
+                                    size: 22,
+                                    family: "'Playfair Display', serif",
+                                    weight: 'bold'
+                                }
+                            }
+                        }
+                    },
+                    animation: {
+                        duration: 2000,
+                        easing: 'easeOutQuart'
+                    }
+                }
+            });
+        }
+        
+        function init3DScene() {
+            // Configurar cena Three.js
+            scene = new THREE.Scene();
+            
+            // Configurar câmera
+            camera = new THREE.PerspectiveCamera(75, document.getElementById('scene3d').offsetWidth / document.getElementById('scene3d').offsetHeight, 0.1, 1000);
+            camera.position.z = 15;
+            
+            // Configurar renderizador
+            renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            renderer.setSize(document.getElementById('scene3d').offsetWidth, document.getElementById('scene3d').offsetHeight);
+            renderer.setPixelRatio(window.devicePixelRatio);
+            document.getElementById('scene3d').appendChild(renderer.domElement);
+            
+            // Adicionar luzes
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.5);
+            scene.add(ambientLight);
+            
+            const directionalLight = new THREE.DirectionalLight(0xbe185d, 1);
+            directionalLight.position.set(5, 5, 5);
+            scene.add(directionalLight);
+            
+            const pointLight = new THREE.PointLight(0xf472b6, 1);
+            pointLight.position.set(-5, -5, 5);
+            scene.add(pointLight);
+            
+            // Criar corações 3D
+            create3DHearts();
+            
+            // Configurar controles de órbita
+            controls = new THREE.OrbitControls(camera, renderer.domElement);
+            controls.enableZoom = false;
+            controls.enablePan = false;
+            controls.autoRotate = true;
+            controls.autoRotateSpeed = 0.5;
+            
+            // Animação
+            function animate() {
+                requestAnimationFrame(animate);
+                
+                // Animar corações
+                hearts.forEach(heart => {
+                    heart.rotation.x += 0.01;
+                    heart.rotation.y += 0.01;
+                    heart.position.y = Math.sin(Date.now() * 0.001 + heart.userData.offset) * 0.5;
+                });
+                
+                controls.update();
+                renderer.render(scene, camera);
+            }
+            
+            animate();
+            
+            // Redimensionar
+            window.addEventListener('resize', function() {
+                camera.aspect = document.getElementById('scene3d').offsetWidth / document.getElementById('scene3d').offsetHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(document.getElementById('scene3d').offsetWidth, document.getElementById('scene3d').offsetHeight);
+            });
+        }
+        
+        function create3DHearts() {
+            const heartGeometry = new THREE.SphereGeometry(0.5, 8, 8);
+            
+            // Criar 8 corações em um círculo
+            for (let i = 0; i < 8; i++) {
+                const angle = (i / 8) * Math.PI * 2;
+                const radius = 5;
+                
+                const heartMaterial = new THREE.MeshPhongMaterial({ 
+                    color: i % 2 === 0 ? 0xbe185d : 0xf472b6,
+                    shininess: 100,
+                    transparent: true,
+                    opacity: 0.8
+                });
+                
+                const heart = new THREE.Mesh(heartGeometry, heartMaterial);
+                heart.position.x = Math.cos(angle) * radius;
+                heart.position.z = Math.sin(angle) * radius;
+                heart.userData.offset = Math.random() * Math.PI * 2;
+                
+                scene.add(heart);
+                hearts.push(heart);
+            }
+            
+            // Coração maior no centro
+            const centralHeartGeometry = new THREE.OctahedronGeometry(1.5, 2);
+            const centralHeartMaterial = new THREE.MeshPhongMaterial({ 
+                color: 0xff6b8b,
+                shininess: 120,
+                emissive: 0x9d174d,
+                emissiveIntensity: 0.3
+            });
+            
+            const centralHeart = new THREE.Mesh(centralHeartGeometry, centralHeartMaterial);
+            centralHeart.userData.offset = 0;
+            scene.add(centralHeart);
+            hearts.push(centralHeart);
+        }
+        
+        function updateStatsDisplay() {
+            // Atualizar estatísticas
+            document.getElementById('days-together').textContent = relationship.daysTogether;
+            document.getElementById('smiles-shared').textContent = relationship.smilesShared.toLocaleString();
+            document.getElementById('nights-talked').textContent = relationship.nightsTalked;
+            document.getElementById('meals-together').textContent = relationship.mealsTogether;
+            document.getElementById('songs-shared').textContent = relationship.songsShared;
+            document.getElementById('messages-sent').textContent = relationship.messagesSent.toLocaleString();
+            
+            // Atualizar pontuações
+            document.getElementById('score-arthur').textContent = loveScores.arthur;
+            document.getElementById('score-rayane').textContent = loveScores.rayane;
+        }
+        
+        function animateStats() {
+            const statValues = document.querySelectorAll('.stat-value');
+            
+            statValues.forEach(stat => {
+                const finalValue = parseInt(stat.textContent.replace(/,/g, ''));
+                let startValue = 0;
+                const duration = 2500;
+                const increment = finalValue / (duration / 16);
+                
+                const timer = setInterval(() => {
+                    startValue += increment;
+                    if (startValue >= finalValue) {
+                        stat.textContent = finalValue.toLocaleString();
+                        clearInterval(timer);
+                    } else {
+                        stat.textContent = Math.floor(startValue).toLocaleString();
+                    }
+                }, 16);
+            });
+        }
+        
+        function animateEntrance() {
+            const elements = document.querySelectorAll('.stat-card, .name-card, .control-btn');
+            
+            elements.forEach((el, index) => {
+                el.style.opacity = '0';
+                el.style.transform = 'translateY(30px)';
+                
+                setTimeout(() => {
+                    el.style.transition = 'opacity 0.8s ease, transform 0.8s ease';
+                    el.style.opacity = '1';
+                    el.style.transform = 'translateY(0)';
+                }, 200 + index * 100);
+            });
+        }
+        
+        function updateStats() {
+            // Aumentar estatísticas aleatoriamente
+            relationship.daysTogether += Math.floor(Math.random() * 3) + 1;
+            relationship.smilesShared += Math.floor(Math.random() * 25) + 5;
+            relationship.nightsTalked += Math.floor(Math.random() * 3) + 1;
+            relationship.mealsTogether += Math.floor(Math.random() * 4) + 1;
+            relationship.songsShared += Math.floor(Math.random() * 2) + 1;
+            relationship.messagesSent += Math.floor(Math.random() * 60) + 20;
+            
+            // Atualizar pontuações
+            loveScores.arthur += Math.floor(Math.random() * 4);
+            loveScores.rayane += Math.floor(Math.random() * 4);
+            
+            // Garantir que não ultrapassem 100
+            loveScores.arthur = Math.min(loveScores.arthur, 100);
+            loveScores.rayane = Math.min(loveScores.rayane, 100);
+            
+            // Atualizar exibição
+            updateStatsDisplay();
+            
+            // Efeito visual
+            document.querySelectorAll('.stat-value').forEach(el => {
+                el.style.color = '#fbbf24';
+                setTimeout(() => {
+                    el.style.color = '';
+                }, 1000);
+            });
+            
+            // Mostrar resultado
+            showResult("Estatísticas Atualizadas!", "Nossos números de amor foram renovados! Cada dia ao seu lado é uma nova estatística incrível para nossa história. ❤️");
+        }
+        
+        function calculateLove() {
+            // Calcular nível de amor do dia
+            const todayScore = Math.floor(Math.random() * 21) + 80; // 80-100
+            
+            // Quem está mais amoroso hoje?
+            const loveMessages = [
+                "Arthur está especialmente carinhoso hoje! ❤️",
+                "Rayane está radiante de amor hoje! 💖",
+                "Os dois estão igualmente apaixonados hoje! ✨",
+                "Arthur preparou uma surpresa especial! 🎁",
+                "Rayane está com o coração transbordando de amor! 🌟"
+            ];
+            
+            const randomMessage = loveMessages[Math.floor(Math.random() * loveMessages.length)];
+            
+            showResult("Nível de Amor Hoje", `Hoje nosso relacionamento está com <strong style="color:#fbbf24">${todayScore}%</strong> de amor!<br><br>${randomMessage}`);
+        }
+        
+        function showWinner() {
+            let winner, message, color;
+            
+            if (loveScores.arthur > loveScores.rayane) {
+                winner = "Arthur";
+                color = "#4ade80";
+                message = `Arthur está vencendo com <strong style="color:${color}">${loveScores.arthur} pontos</strong> contra <strong>${loveScores.rayane} pontos</strong> da Rayane!<br><br>Mas sabemos que no amor não há competição, apenas entrega mútua. ❤️`;
+            } else if (loveScores.rayane > loveScores.arthur) {
+                winner = "Rayane";
+                color = "#f472b6";
+                message = `Rayane está vencendo com <strong style="color:${color}">${loveScores.rayane} pontos</strong> contra <strong>${loveScores.arthur} pontos</strong> do Arthur!<br><br>Mas no nosso amor, os dois saem vencedores todos os dias. 💕`;
+            } else {
+                winner = "Empate Perfeito";
+                color = "#fbbf24";
+                message = `Incrível! Estamos empatados com <strong style="color:${color}">${loveScores.arthur} pontos</strong> cada!<br><br>Isso prova que nos amamos igualmente, com todo nosso coração. ✨`;
+            }
+            
+            showResult(`Vencedor: ${winner}`, message);
+        }
+        
+        function addMemory() {
+            // Tipos de memórias
+            const memoryTypes = [
+                { name: "Sorriso Compartilhado", stat: "smilesShared", increment: 1, emoji: "😊" },
+                { name: "Noite de Conversa", stat: "nightsTalked", increment: 1, emoji: "🌙" },
+                { name: "Jantar Romântico", stat: "mealsTogether", increment: 1, emoji: "🍽️" },
+                { name: "Música Especial", stat: "songsShared", increment: 1, emoji: "🎵" },
+                { name: "Mensagem de Carinho", stat: "messagesSent", increment: 15, emoji: "💌" }
+            ];
+            
+            const memory = memoryTypes[Math.floor(Math.random() * memoryTypes.length)];
+            relationship[memory.stat] += memory.increment;
+            
+            // Atualizar pontuações
+            loveScores.arthur += Math.floor(Math.random() * 2);
+            loveScores.rayane += Math.floor(Math.random() * 2);
+            
+            // Atualizar exibição
+            updateStatsDisplay();
+            
+            showResult("Nova Memória Adicionada!", `${memory.emoji} Registramos um novo "${memory.name}" em nossa história!<br><br>Cada momento com você se torna uma memória eterna em meu coração. 💖`);
+        }
+        
+        function showLoveLetter() {
+            const letters = [
+                {
+                    title: "Para Minha Rayane",
+                    content: "Cada dia ao seu lado é uma página nova no livro mais bonito que já escrevi. Seu sorriso ilumina meus dias e seu amor preenche cada espaço do meu coração. Te amo mais do que todas as estrelas no céu e mais do que todos os grãos de areia na praia. Para sempre seu, Arthur."
+                },
+                {
+                    title: "Para Meu Arthur",
+                    content: "Você é a resposta para todas as minhas orações e o sonho que eu nem sabia que tinha. Seu abraço é meu lugar favorito no mundo todo e seu amor é o meu maior tesouro. Obrigada por ser a pessoa incrível que você é. Te amo infinitamente, Rayane."
+                },
+                {
+                    title: "Nosso Amor em Palavras",
+                    content: "Arthur e Rayane: duas almas que se encontraram em um universo infinito e decidiram caminhar juntas para sempre. Nosso amor não se mede em dias ou anos, mas em momentos que valem uma eternidade. Que nossa história continue sendo escrita com risos, carinhos e olhares que dizem mais que mil palavras."
+                }
+            ];
+            
+            const letter = letters[Math.floor(Math.random() * letters.length)];
+            showResult(letter.title, `<div style="font-style: italic; line-height: 1.8; font-size: 1.3rem;">"${letter.content}"</div>`);
+        }
+        
+        function showResult(title, text) {
+            document.getElementById('resultTitle').textContent = title;
+            document.getElementById('resultText').innerHTML = text;
+            document.getElementById('resultOverlay').style.display = 'flex';
+            
+            // Efeito de entrada
+            document.querySelector('.result-content').style.animation = 'popIn 0.5s ease-out';
+        }
+        
+        function closeResult() {
+            document.getElementById('resultOverlay').style.display = 'none';
+        }
+        
+        function shareResult() {
+            // Simular compartilhamento
+            showResult("Compartilhado com Sucesso!", "Este momento especial foi registrado em nossos corações para sempre. ❤️<br><br>Nosso amor é a história mais bonita que podemos contar.");
+        }
+        
+        function createFloatingHearts() {
+            // Criar corações flutuantes extras
+            for (let i = 0; i < 8; i++) {
+                setTimeout(() => {
+                    const heart = document.createElement('div');
+                    heart.className = 'floating-heart';
+                    heart.innerHTML = '❤️';
+                    heart.style.left = Math.random() * 100 + 'vw';
+                    heart.style.top = Math.random() * 100 + 'vh';
+                    heart.style.fontSize = (Math.random() * 2 + 1.5) + 'rem';
+                    heart.style.animationDuration = (Math.random() * 4 + 4) + 's';
+                    heart.style.animationDelay = Math.random() * 5 + 's';
+                    document.body.appendChild(heart);
+                    
+                    // Remover após animação
+                    setTimeout(() => {
+                        if (heart.parentNode) {
+                            heart.remove();
+                        }
+                    }, 15000);
+                }, i * 800);
+            }
+        }
+        
+        // Recriar corações periodicamente
+        setInterval(createFloatingHearts, 10000);
+    </script>
+</body>
+</html>
